@@ -3,10 +3,17 @@
 #include <cstdlib>
 #include <cstring>
 
-void Exercise::addSet(int repsInput, float weightInput) {
+bool Exercise::addSet(int repsInput, float weightInput) {
+	if (repsInput <= 0 || weightInput < 0) {
+		return false;
+	}
+
 	Set* newSetsArray = (Set*)malloc((setsCount + 1) * sizeof(Set));
 
-	if (newSetsArray != nullptr) {
+	if (newSetsArray == nullptr) {
+		return false;
+	}
+
 		for (int i = 0; i < setsCount; i++) {
 			newSetsArray[i] = setsArray[i];
 		}
@@ -21,49 +28,65 @@ void Exercise::addSet(int repsInput, float weightInput) {
 
 		setsArray = newSetsArray;
 		setsCount++;
-	}
 
+		return true;
 }
 
-void Training::addExercise(const char* exerciseNameInput) {
+bool Training::addExercise(const char* exerciseNameInput) {
+	if (exerciseNameInput == nullptr || exerciseNameInput[0] == '\0') {
+		return false;
+	}
+
 	Exercise* newExercisesArray = (Exercise*)calloc(exercisesCount + 1, sizeof(Exercise));
 
-	if (newExercisesArray != nullptr) {
-		for (int i = 0; i < exercisesCount; i++) {
-			newExercisesArray[i] = exercisesArray[i];
-		}
-
-		strcpy(newExercisesArray[exercisesCount].exerciseName, exerciseNameInput);
-		newExercisesArray[exercisesCount].exerciseId = exercisesCount + 1;
-
-		if (exercisesArray != nullptr) {
-			free(exercisesArray);
-		}
-
-		exercisesArray = newExercisesArray;
-		exercisesCount++;
+	if (newExercisesArray == nullptr) {
+		return false;
+	}
+	
+	for (int i = 0; i < exercisesCount; i++) {
+		newExercisesArray[i] = exercisesArray[i];
 	}
 
+	strcpy(newExercisesArray[exercisesCount].exerciseName, exerciseNameInput);
+	newExercisesArray[exercisesCount].exerciseId = exercisesCount + 1;
+
+	if (exercisesArray != nullptr) {
+		free(exercisesArray);
+	}
+
+	exercisesArray = newExercisesArray;
+	exercisesCount++;
+	
+	return true;
 }
 
-void TrainingLog::addTraining(const char* trainingDateInput) {
+bool TrainingLog::addTraining(const char* trainingDateInput) {
+	if (trainingDateInput == nullptr || trainingDateInput[0] == '\0') {
+		return false;
+	}
+	
 	Training* newTrainingsArray = (Training*)calloc(trainingsCount + 1, sizeof(Training));
 
-	if (newTrainingsArray != nullptr) {
-		for (int i = 0; i < trainingsCount; i++) {
-			newTrainingsArray[i] = trainingsArray[i];
-		}
-
-		strcpy(newTrainingsArray[trainingsCount].trainingDate, trainingDateInput);
-		newTrainingsArray[trainingsCount].trainingId = trainingsCount + 1;
-
-		if (trainingsArray != nullptr) {
-			free(trainingsArray);
-		}
-
-		trainingsArray = newTrainingsArray;
-		trainingsCount++;
+	if (newTrainingsArray == nullptr) {
+		return false;
 	}
+
+	for (int i = 0; i < trainingsCount; i++) {
+		newTrainingsArray[i] = trainingsArray[i];
+	}
+
+	strcpy(newTrainingsArray[trainingsCount].trainingDate, trainingDateInput);
+	newTrainingsArray[trainingsCount].trainingId = trainingsCount + 1;
+
+	if (trainingsArray != nullptr) {
+		free(trainingsArray);
+	}
+
+	trainingsArray = newTrainingsArray;
+	trainingsCount++;
+
+	return true;
+	
 }
 
 void Exercise::clearMemory() {

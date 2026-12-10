@@ -14,7 +14,7 @@ struct Exercise
 	int setsCount;
 	Set* setsArray;
 
-	void addSet(int reps, float weight);
+	bool addSet(int reps, float weight);
 
 	void clearMemory();
 };
@@ -27,7 +27,7 @@ public:
 	int exercisesCount;
 	Exercise* exercisesArray;
 
-	void addExercise(const char* exerciseName);
+	bool addExercise(const char* exerciseName);
 
 	void clearMemory();
 
@@ -39,7 +39,7 @@ public:
 	int trainingsCount;
 	Training* trainingsArray;
 
-	void addTraining(const char* trainingDate);
+	bool addTraining(const char* trainingDate);
 	
 	void clearMemory();
 
