@@ -1,10 +1,15 @@
 #include <iostream>
 #include <cstdlib>
 #include "ui.h"
+#include "training.h"
 
 using namespace std;
 
 int main() {
+	TrainingLog trainingLog;
+	trainingLog.trainingsArray = nullptr;
+	trainingLog.trainingsCount = 0;
+
 	int choice = -1;
 	do {
 		printMenu();
@@ -13,6 +18,7 @@ int main() {
 		
 		switch (choice) {
 			case 1:
+				handleAddTraining(trainingLog);
 				break;
 
 			case 0:
@@ -26,5 +32,6 @@ int main() {
 		
 	} while (choice != 0);
 
+	trainingLog.clearMemory();
 	return 0;
 }
