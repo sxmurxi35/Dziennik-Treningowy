@@ -43,7 +43,7 @@ void handleAddTraining(TrainingLog& trainingLog) {
 	}
 }
 
-void handleAddExercise(Training& training){
+void handleAddExercise(Training& training) {
 	system("cls");
 	char exerciseName[50];
 	cout << "Podaj nazwe cwiczenia: (max 50 znakow)\n";
@@ -99,23 +99,24 @@ void trainingScreen(Training* training) {
 		cin >> choice;
 
 		switch (choice) {
-			case 1:
-				handleAddExercise(*training);
-				break;
+		case 1:
+			handleAddExercise(*training);
+			break;
 
-			case 2:
-				break;
+		case 2:
+			showTrainingExercises(*training);
+			break;
 
-			case 0:
-				cout << "Konczenie treningu...\n";
-				Sleep(1000);
-				system("cls");
-				break;
-			default:
-				cout << "Niepoprawna opcja\n";
-				Sleep(1500);
-				system("cls");
-				break;
+		case 0:
+			cout << "Konczenie treningu...\n";
+			Sleep(1000);
+			system("cls");
+			break;
+		default:
+			cout << "Niepoprawna opcja\n";
+			Sleep(1500);
+			system("cls");
+			break;
 		}
 
 	} while (choice != 0);
@@ -138,7 +139,7 @@ void exerciseScreen(Exercise* exercise) {
 
 	for (int i = 0; i < sets; i++) {
 		system("cls");
-		cout << exercise->exerciseName <<", seria #" << exercise->setsCount + 1 << "\n";
+		cout << exercise->exerciseName << ", seria #" << exercise->setsCount + 1 << "\n";
 		cout << "Podaj ciezar:\n";
 		cin >> weight;
 		cout << "Podaj ilosc powtorzen:\n";
@@ -158,4 +159,38 @@ void exerciseScreen(Exercise* exercise) {
 		Sleep(1500);
 		system("cls");
 	}
+}
+
+void showTrainingExercises(Training& training) {
+	system("cls");
+
+	if (training.exercisesCount == 0) {
+		cout << "Nie ma cwiczen do wypisania\n";
+		Sleep(1000);
+		system("cls");
+		return;
+	}
+	int choice = -1;
+
+	do {
+		system("cls");
+		cout << "TRENING #" << training.trainingId << " (" << training.trainingDate << ") --- CWICZENIA\n\n";
+		for (int i = 0; i < training.exercisesCount; i++) {
+			Exercise& exercise = training.exercisesArray[i];
+			cout << exercise.exerciseId << ". " << exercise.exerciseName << "\n";
+			cout << "\tSerie:\n";
+			if (exercise.setsCount != 0) {
+				for (int j = 0; j < exercise.setsCount; j++) {
+					cout << "\t" << exercise.setsArray[j].setId << ". " << "Powtorzenia: " << exercise.setsArray[j].reps << " | " << "Ciezar: " << exercise.setsArray[j].weight << "kg \n";
+				}
+			}
+			else {
+				cout << "\tBrak dodanych serii.\n";
+			}
+			cout << "\n";
+		}
+		cout << "\nWpisz '0', aby wyjsc z podgladu\n";
+		cin >> choice;
+	} while (choice != 0);
+	system("cls");
 }

@@ -7,3 +7,4 @@ void trainingScreen(Training* training);
 void exerciseScreen(Exercise* exercise);
 void handleAddTraining(TrainingLog& trainingLog);
 void handleAddExercise(Training* training);
+void showTrainingExercises(Training& training);
