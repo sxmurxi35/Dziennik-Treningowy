@@ -37,8 +37,47 @@ void handleAddTraining(TrainingLog& trainingLog) {
 		trainingScreen(&trainingLog.trainingsArray[trainingLog.trainingsCount - 1]);
 	}
 	else {
-		cout << "Wystapil blad podczas dodawania treningu.";
+		cout << "Wystapil blad podczas dodawania treningu.\n";
 		Sleep(1500);
+		system("cls");
+	}
+}
+
+void handleAddExercise(Training& training){
+	system("cls");
+	char exerciseName[50];
+	cout << "Podaj nazwe cwiczenia: (max 50 znakow)\n";
+	cin.ignore();
+	cin.getline(exerciseName, 50);
+
+	if (training.addExercise(exerciseName)) {
+		system("cls");
+		cout << "Pomyslnie dodano cwiczenie: " << exerciseName << "\n";
+		Sleep(1500);
+		system("cls");
+		char choice = '\0';
+		do {
+			cout << "Czy chcesz dodac do cwiczenia serie? (t/n)\n";
+
+			cin >> choice;
+
+			if (choice == 't') {
+				exerciseScreen(&training.exercisesArray[training.exercisesCount - 1]);
+			}
+			else if (choice == 'n') {
+				system("cls");
+				break;
+			}
+			else {
+				cout << "Niepoprawny wybor.\n";
+				Sleep(1000);
+				system("cls");
+			}
+		} while (choice != 't' && choice != 'n');
+	}
+	else {
+		cout << "Blad podczas dodawania cwiczenia.\n";
+		Sleep(1000);
 		system("cls");
 	}
 }
@@ -61,6 +100,7 @@ void trainingScreen(Training* training) {
 
 		switch (choice) {
 			case 1:
+				handleAddExercise(*training);
 				break;
 
 			case 2:
@@ -79,4 +119,43 @@ void trainingScreen(Training* training) {
 		}
 
 	} while (choice != 0);
+}
+
+void exerciseScreen(Exercise* exercise) {
+	if (exercise == nullptr) {
+		return;
+	}
+	system("cls");
+
+	int sets = 0;
+
+	cout << "Ile serii chcesz dodac?\n";
+	cin >> sets;
+
+	float weight = 0.0;
+	int reps = 0;
+	int addedSets = 0;
+
+	for (int i = 0; i < sets; i++) {
+		system("cls");
+		cout << exercise->exerciseName <<", seria #" << exercise->setsCount + 1 << "\n";
+		cout << "Podaj ciezar:\n";
+		cin >> weight;
+		cout << "Podaj ilosc powtorzen:\n";
+		cin >> reps;
+
+		if (!exercise->addSet(reps, weight)) {
+			cout << "Blad podczas dodawania serii.\n";
+			Sleep(1000);
+			break;
+		}
+		else addedSets++;
+	}
+	system("cls");
+
+	if (addedSets > 0) {
+		cout << "Pomyslnie dodano serie do cwiczenia " << exercise->exerciseName << "!\n";
+		Sleep(1500);
+		system("cls");
+	}
 }
