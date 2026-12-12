@@ -196,7 +196,7 @@ void showTrainingExercises(Training& training) {
 	system("cls");
 }
 
-void handleRandomExercise(const char* exercise) {
+void handleRandomExercise() {
 	system("cls");
 	cout << "Losowanie.\n";
 	Sleep(250);
@@ -206,6 +206,8 @@ void handleRandomExercise(const char* exercise) {
 	system("cls");
 	cout << "Losowanie...\n";
 	Sleep(250);
+
+	const char* exercise = randomExercise();
 
 	int choice = -1;
 	do {

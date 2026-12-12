@@ -26,7 +26,7 @@ int main() {
 				break;
 
 			case 4:
-				handleRandomExercise(randomExercise());
+				handleRandomExercise();
 				break;
 
 			case 0:
