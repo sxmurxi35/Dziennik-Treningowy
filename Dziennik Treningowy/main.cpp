@@ -1,11 +1,15 @@
 #include <iostream>
 #include <cstdlib>
+#include <ctime>
 #include "ui.h"
+#include "utils.h"
 #include "training.h"
 
 using namespace std;
 
 int main() {
+	srand(time(nullptr));
+
 	TrainingLog trainingLog;
 	trainingLog.trainingsArray = nullptr;
 	trainingLog.trainingsCount = 0;
@@ -19,6 +23,10 @@ int main() {
 		switch (choice) {
 			case 1:
 				handleAddTraining(trainingLog);
+				break;
+
+			case 4:
+				handleRandomExercise(randomExercise());
 				break;
 
 			case 0:

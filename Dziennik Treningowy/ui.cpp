@@ -1,6 +1,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include "ui.h"
+#include "utils.h"
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
@@ -193,4 +194,27 @@ void showTrainingExercises(Training& training) {
 		cin >> choice;
 	} while (choice != 0);
 	system("cls");
+}
+
+void handleRandomExercise(const char* exercise) {
+	system("cls");
+	cout << "Losowanie.\n";
+	Sleep(250);
+	system("cls");
+	cout << "Losowanie..\n";
+	Sleep(250);
+	system("cls");
+	cout << "Losowanie...\n";
+	Sleep(250);
+
+	int choice = -1;
+	do {
+		system("cls");
+		cout << "Wylosowane cwiczenie to:\n" << exercise << "\n\n";
+		cout << "Wpisz '0', aby wyjsc\n";
+
+		cin >> choice;
+	} while (choice != 0);
+	system("cls");
+
 }
