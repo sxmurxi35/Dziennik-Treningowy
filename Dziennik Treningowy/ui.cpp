@@ -260,11 +260,11 @@ void handleVolume(TrainingLog& training) {
 				strftime(currentYear, sizeof(currentYear), "-%Y", localTime);
 				strcat(monthYear, currentYear);
 			}
-			
+
 			system("cls");
 			if (strlen(monthYear) == 7) {
 				float trainingVolume = training.calculateVolumeOverall(monthYear);
-				if(trainingVolume != 0){
+				if (trainingVolume != 0) {
 					cout << "Objetosc treningowa z " << monthYear << ": " << trainingVolume << "kg\n\n";
 				}
 				else {
@@ -290,4 +290,145 @@ void handleVolume(TrainingLog& training) {
 	} while (choice != 0);
 	system("cls");
 
+}
+
+static void openTrainingById(TrainingLog& trainingLog) {
+	int id = 0;
+
+	cout << "\nPodaj ID treningu, aby go otworzyc (0 - powrot): ";
+	cin >> id;
+
+	if (id != 0) {
+		Training* foundTraining = trainingLog.findTraining(id);
+		if (foundTraining != nullptr) {
+			system("cls");
+			trainingScreen(foundTraining);
+		}
+		else {
+			cout << "Brak treningu o takim ID\n";
+			Sleep(1500);
+			system("cls");
+
+		}
+	}
+	else {
+		system("cls");
+	}
+}
+
+void handleSearchTraining(TrainingLog& trainingLog) {
+	system("cls");
+
+	if (trainingLog.trainingsCount == 0) {
+		cout << "Brak wpisanych treningow. \nNie ma czego szukac.\n";
+		Sleep(1500);
+		system("cls");
+		return;
+	}
+
+	int choice = -1;
+	do {
+		cout << "WYSZUKIWARKA TRENINGOW\n\n";
+		cout << "1. Wyszukaj po ID\n";
+		cout << "2. Wyszukaj po dacie (DD-MM-YYYY)\n";
+		cout << "3. Wyszukaj treningi z danym cwiczeniem\n";
+		cout << "4. Wyswietl wszystkie treningi\n";
+		cout << "0. Powrot\n";
+
+		cin >> choice;
+
+		switch (choice) {
+		case 1: {
+			system("cls");
+			cout << "WYSZUKIWANIE PO ID\n\n";
+			openTrainingById(trainingLog);
+			break;
+		}
+
+		case 2: {
+			system("cls");
+			cout << "WYSZUKIWANIE PO DACIE\n\n";
+			cout << "Podaj date treningu, ktory chcesz znalezc (DD-MM-YYYY): ";
+			char date[11];
+			cin.ignore();
+			cin.getline(date, 11);
+
+			Training* foundTraining = nullptr;
+
+			if (strlen(date) == 10) {
+				foundTraining = trainingLog.findTraining(date);
+			}
+
+			if (foundTraining == nullptr) {
+				system("cls");
+				cout << "WYSZUKIWANIE PO DACIE\n\n";
+				cout << "Brak treningu o dacie " << date << "\n";
+				Sleep(1500);
+				system("cls");
+			}
+			else {
+				system("cls");
+				trainingScreen(foundTraining);
+			}
+			break;
+		}
+
+		case 3: {
+			system("cls");
+			cout << "WYSZUKIWANIE PO CWICZENIU\n\n";
+			cout << "Podaj cwiczenie: ";
+
+			char exercise[50];
+			cin.ignore();
+			cin.getline(exercise, 50);
+
+			system("cls");
+			bool found = false;
+
+			cout << "WYSZUKIWANIE PO CWICZENIU '" << exercise << "'\n\n";
+			for (int i = 0; i < trainingLog.trainingsCount; i++) {
+				for (int j = 0; j < trainingLog.trainingsArray[i].exercisesCount; j++) {
+					char* exerciseName = trainingLog.trainingsArray[i].exercisesArray[j].exerciseName;
+					if (strstr(exerciseName, exercise) != nullptr) {
+						cout << "TRENING #" << trainingLog.trainingsArray[i].trainingId << " (" << trainingLog.trainingsArray[i].trainingDate << ")\n";
+						found = true;
+						break;
+					}
+				}
+			}
+
+			if (!found) {
+				cout << "Nie znaleziono treningow z cwiczeniem '" << exercise << "'\n\n";
+				Sleep(1500);
+				system("cls");
+			}
+			else {
+				openTrainingById(trainingLog);
+			}
+			break;
+		}
+
+		case 4: {
+			system("cls");
+			cout << "WSZYSTKIE TRENINGI\n\n";
+			for (int i = 0; i < trainingLog.trainingsCount; i++) {
+				cout << "TRENING #" << trainingLog.trainingsArray[i].trainingId << " (" << trainingLog.trainingsArray[i].trainingDate << ") | Cwiczenia: " << trainingLog.trainingsArray[i].exercisesCount << "\n";
+			}
+
+			openTrainingById(trainingLog);
+
+			break;
+		}
+
+		case 0:
+			break;
+
+		default:
+			system("cls");
+			cout << "Niepoprawna opcja\n\n";
+			break;
+		}
+
+	} while (choice != 0);
+	system("cls");
 }
