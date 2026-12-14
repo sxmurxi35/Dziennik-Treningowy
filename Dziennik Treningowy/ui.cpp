@@ -5,6 +5,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
+#include <cstring>
 #include <Windows.h>
 
 using namespace std;
@@ -216,6 +217,76 @@ void handleRandomExercise() {
 		cout << "Wpisz '0', aby wyjsc\n";
 
 		cin >> choice;
+	} while (choice != 0);
+	system("cls");
+
+}
+
+void handleVolume(TrainingLog& training) {
+	system("cls");
+
+	if (training.trainingsCount == 0) {
+		cout << "Brak wpisanych treningow. \nNie ma danych do podliczenia.\n";
+		Sleep(1500);
+		system("cls");
+		return;
+	}
+
+	int choice = -1;
+
+	do {
+		cout << "1. Objetosc wszystkich zapisanych treningow\n";
+		cout << "2. Objetosc treningow w danym miesiacu\n";
+		cout << "\n0. Powrot\n";
+
+		cin >> choice;
+
+		switch (choice) {
+		case 1:
+			system("cls");
+			cout << "Calkowita objetosc treningowa: " << training.calculateVolumeOverall() << "kg\n\n";
+			break;
+
+		case 2: {
+			system("cls");
+			char monthYear[8];
+			cout << "Podaj z jakiego miesiaca chcesz policzyc: (np. 01; 10; 01-2025)\n";
+			cin.ignore();
+			cin.getline(monthYear, 8);
+			if (strlen(monthYear) == 2) {
+				char currentYear[6];
+				time_t currentTime = time(nullptr);
+				tm* localTime = localtime(&currentTime);
+				strftime(currentYear, sizeof(currentYear), "-%Y", localTime);
+				strcat(monthYear, currentYear);
+			}
+			
+			system("cls");
+			if (strlen(monthYear) == 7) {
+				float trainingVolume = training.calculateVolumeOverall(monthYear);
+				if(trainingVolume != 0){
+					cout << "Objetosc treningowa z " << monthYear << ": " << trainingVolume << "kg\n\n";
+				}
+				else {
+					cout << "Brak wpisanych treningow lub serii w " << monthYear << "\n\n";
+				}
+
+			}
+			else {
+				cout << "Niepoprawny format miesiaca.\n\n";
+			}
+			break;
+		}
+
+		case 0:
+			break;
+
+		default:
+			system("cls");
+			cout << "Niepoprawna opcja\n\n";
+			break;
+		}
+
 	} while (choice != 0);
 	system("cls");
 

@@ -9,3 +9,4 @@ void handleAddTraining(TrainingLog& trainingLog);
 void handleAddExercise(Training* training);
 void handleRandomExercise();
 void showTrainingExercises(Training& training);
+void handleVolume(TrainingLog& training);

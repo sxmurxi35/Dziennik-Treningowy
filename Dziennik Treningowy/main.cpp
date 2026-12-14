@@ -25,6 +25,10 @@ int main() {
 				handleAddTraining(trainingLog);
 				break;
 
+			case 3:
+				handleVolume(trainingLog);
+				break;
+
 			case 4:
 				handleRandomExercise();
 				break;
