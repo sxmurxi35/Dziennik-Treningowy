@@ -18,7 +18,7 @@ int main() {
 	do {
 		printMenu();
 
-		cin >> choice;
+		choice = readInt();
 		
 		switch (choice) {
 			case 1:

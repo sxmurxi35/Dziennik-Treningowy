@@ -10,7 +10,7 @@ struct Set
 struct Exercise
 {
 	int exerciseId;
-	char exerciseName[50];
+	char exerciseName[51];
 	int setsCount;
 	Set* setsArray;
 

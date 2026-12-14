@@ -23,8 +23,7 @@ void handleAddTraining(TrainingLog& trainingLog) {
 	system("cls");
 	char trainingDate[11];
 	cout << "Podaj date treningu (format DD-MM-YYYY) \n(kliknij Enter, aby ustawic aktualna systemowa date)\n";
-	cin.ignore();
-	cin.getline(trainingDate, 11);
+	readLine(trainingDate, 11);
 	if (trainingDate[0] == '\0') {
 		time_t currentTime = time(nullptr);
 		tm* localTime = localtime(&currentTime);
@@ -47,10 +46,9 @@ void handleAddTraining(TrainingLog& trainingLog) {
 
 void handleAddExercise(Training& training) {
 	system("cls");
-	char exerciseName[50];
+	char exerciseName[51];
 	cout << "Podaj nazwe cwiczenia: (max 50 znakow)\n";
-	cin.ignore();
-	cin.getline(exerciseName, 50);
+	readLine(exerciseName, 51);
 
 	if (training.addExercise(exerciseName)) {
 		system("cls");
@@ -62,6 +60,7 @@ void handleAddExercise(Training& training) {
 			cout << "Czy chcesz dodac do cwiczenia serie? (t/n)\n";
 
 			cin >> choice;
+			cin.ignore(1000, '\n');
 
 			if (choice == 't') {
 				exerciseScreen(&training.exercisesArray[training.exercisesCount - 1]);
@@ -98,7 +97,7 @@ void trainingScreen(Training* training) {
 		cout << "\t 2. Zobaczyc dodane cwiczenia\n";
 		cout << "\t 0. Zakonczyc trening\n";
 
-		cin >> choice;
+		choice = readInt();
 
 		switch (choice) {
 		case 1:
@@ -133,7 +132,7 @@ void exerciseScreen(Exercise* exercise) {
 	int sets = 0;
 
 	cout << "Ile serii chcesz dodac?\n";
-	cin >> sets;
+	sets = readInt();
 
 	float weight = 0.0;
 	int reps = 0;
@@ -143,9 +142,9 @@ void exerciseScreen(Exercise* exercise) {
 		system("cls");
 		cout << exercise->exerciseName << ", seria #" << exercise->setsCount + 1 << "\n";
 		cout << "Podaj ciezar:\n";
-		cin >> weight;
+		weight = readFloat();
 		cout << "Podaj ilosc powtorzen:\n";
-		cin >> reps;
+		reps = readInt();
 
 		if (!exercise->addSet(reps, weight)) {
 			cout << "Blad podczas dodawania serii.\n";
@@ -192,7 +191,7 @@ void showTrainingExercises(Training& training) {
 			cout << "\n";
 		}
 		cout << "\nWpisz '0', aby wyjsc z podgladu\n";
-		cin >> choice;
+		choice = readInt();
 	} while (choice != 0);
 	system("cls");
 }
@@ -216,7 +215,7 @@ void handleRandomExercise() {
 		cout << "Wylosowane cwiczenie to:\n" << exercise << "\n\n";
 		cout << "Wpisz '0', aby wyjsc\n";
 
-		cin >> choice;
+		choice = readInt();
 	} while (choice != 0);
 	system("cls");
 
@@ -239,7 +238,7 @@ void handleVolume(TrainingLog& training) {
 		cout << "2. Objetosc treningow w danym miesiacu\n";
 		cout << "\n0. Powrot\n";
 
-		cin >> choice;
+		choice = readInt();
 
 		switch (choice) {
 		case 1:
@@ -251,8 +250,7 @@ void handleVolume(TrainingLog& training) {
 			system("cls");
 			char monthYear[8];
 			cout << "Podaj z jakiego miesiaca chcesz policzyc: (np. 01; 10; 01-2025)\n";
-			cin.ignore();
-			cin.getline(monthYear, 8);
+			readLine(monthYear, 8);
 			if (strlen(monthYear) == 2) {
 				char currentYear[6];
 				time_t currentTime = time(nullptr);
@@ -296,7 +294,7 @@ static void openTrainingById(TrainingLog& trainingLog) {
 	int id = 0;
 
 	cout << "\nPodaj ID treningu, aby go otworzyc (0 - powrot): ";
-	cin >> id;
+	id = readInt();
 
 	if (id != 0) {
 		Training* foundTraining = trainingLog.findTraining(id);
@@ -335,7 +333,7 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 		cout << "4. Wyswietl wszystkie treningi\n";
 		cout << "0. Powrot\n";
 
-		cin >> choice;
+		choice = readInt();
 
 		switch (choice) {
 		case 1: {
@@ -350,8 +348,7 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 			cout << "WYSZUKIWANIE PO DACIE\n\n";
 			cout << "Podaj date treningu, ktory chcesz znalezc (DD-MM-YYYY): ";
 			char date[11];
-			cin.ignore();
-			cin.getline(date, 11);
+			readLine(date, 11);
 
 			Training* foundTraining = nullptr;
 
@@ -378,9 +375,8 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 			cout << "WYSZUKIWANIE PO CWICZENIU\n\n";
 			cout << "Podaj cwiczenie: ";
 
-			char exercise[50];
-			cin.ignore();
-			cin.getline(exercise, 50);
+			char exercise[51];
+			readLine(exercise, 51);
 
 			system("cls");
 			bool found = false;
