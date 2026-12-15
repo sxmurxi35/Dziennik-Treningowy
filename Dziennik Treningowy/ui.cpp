@@ -23,7 +23,22 @@ void handleAddTraining(TrainingLog& trainingLog) {
 	system("cls");
 	char trainingDate[11];
 	cout << "Podaj date treningu (format DD-MM-YYYY) \n(kliknij Enter, aby ustawic aktualna systemowa date)\n";
-	readLine(trainingDate, 11);
+	
+	bool isValid = false;
+
+	while (!isValid) {
+		readLine(trainingDate, 11);
+		bool isEmpty = (trainingDate[0] == '\0');
+		bool isManual = isValidDate(trainingDate);
+
+		if (isEmpty ^ isManual) {
+			isValid = true;
+		}
+		else {
+			cout << "Niepoprawna data. Sprobuj ponownie. (Data w formacie DD-MM-YYYY lub kliknij Enter): ";
+		}
+	}
+		
 	if (trainingDate[0] == '\0') {
 		time_t currentTime = time(nullptr);
 		tm* localTime = localtime(&currentTime);
@@ -133,6 +148,10 @@ void exerciseScreen(Exercise* exercise) {
 
 	cout << "Ile serii chcesz dodac?\n";
 	sets = readInt();
+	while (sets <= 0) {
+		cout << "Ilosc serii musi byc wieksza od 0. Sprobuj ponownie.\n";
+		sets = readInt();
+	}
 
 	float weight = 0.0;
 	int reps = 0;
@@ -143,8 +162,17 @@ void exerciseScreen(Exercise* exercise) {
 		cout << exercise->exerciseName << ", seria #" << exercise->setsCount + 1 << "\n";
 		cout << "Podaj ciezar:\n";
 		weight = readFloat();
+		while (weight < 0) {
+			cout << "Ciezar nie moze byc ujemny. Sprobuj ponownie:\n";
+			weight = readFloat();
+		}
+
 		cout << "Podaj ilosc powtorzen:\n";
 		reps = readInt();
+		while (reps <= 0) {
+			cout << "Ilosc powtorzen musi byc wieksza od 0. Sprobuj ponownie:\n";
+			reps = readInt();
+		}
 
 		if (!exercise->addSet(reps, weight)) {
 			cout << "Blad podczas dodawania serii.\n";
@@ -352,7 +380,7 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 
 			Training* foundTraining = nullptr;
 
-			if (strlen(date) == 10) {
+			if (isValidDate(date)) {
 				foundTraining = trainingLog.findTraining(date);
 			}
 
@@ -377,6 +405,12 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 
 			char exercise[51];
 			readLine(exercise, 51);
+			if (exercise[0] == '\0') {
+				cout << "Nie podano nazwy cwiczenia\n";
+				Sleep(1500);
+				system("cls");
+				break;
+			}
 
 			system("cls");
 			bool found = false;
