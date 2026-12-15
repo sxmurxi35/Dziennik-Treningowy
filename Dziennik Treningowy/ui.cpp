@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <cstring>
+#include <cstdio>
 #include <Windows.h>
 
 using namespace std;
@@ -264,6 +265,7 @@ void handleVolume(TrainingLog& training) {
 	do {
 		cout << "1. Objetosc wszystkich zapisanych treningow\n";
 		cout << "2. Objetosc treningow w danym miesiacu\n";
+		cout << "3. Tabela objetosci treningow\n";
 		cout << "\n0. Powrot\n";
 
 		choice = readInt();
@@ -301,6 +303,45 @@ void handleVolume(TrainingLog& training) {
 			else {
 				cout << "Niepoprawny format miesiaca.\n\n";
 			}
+			break;
+		}
+
+		case 3: {
+			system("cls");
+			double** volumeTable = (double**)malloc(training.trainingsCount * sizeof(double*));
+
+			if (volumeTable != nullptr) {
+				for (int i = 0; i < training.trainingsCount; i++) {
+					volumeTable[i] = (double*)calloc(2, sizeof(double));
+					if (volumeTable[i] != nullptr) {
+						volumeTable[i][0] = training.trainingsArray[i].trainingId;
+						volumeTable[i][1] = training.trainingsArray[i].calculateTrainingVolume();
+					}
+				}
+
+				int exitChoice = -1;
+				do {
+					system("cls");
+					printf("|    ID    |   DATA   |    OBJETOSC    |\n");
+					printf("----------------------------------------\n");
+					for (int i = 0; i < training.trainingsCount; i++) {
+						if (volumeTable[i] != nullptr) {
+							printf("| %8d |%10s| %14.2f |\n", (int)volumeTable[i][0], training.trainingsArray[i].trainingDate, volumeTable[i][1]);
+						}
+					}
+
+					cout << "\nAby wyjsc wpisz '0'\n";
+					exitChoice = readInt();
+				} while (exitChoice != 0);
+				system("cls");
+
+				for (int i = 0; i < training.trainingsCount; i++) {
+					free(volumeTable[i]);
+				}
+				free(volumeTable);
+
+			}
+
 			break;
 		}
 
