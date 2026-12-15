@@ -6,7 +6,7 @@
 using namespace std;
 
 const char* randomExercise() {
-	static const char* exercise[10] = { "Bench Press", "Overhead Press", "Bicep Curl", "Tricep Pushdown", "Leg Extension", "Deadlift", "Squat", "Lat Pulldown", "Bent Over Row", "Dumbbell Fly"};
+	static const char exercise[10][30] = {"Bench Press", "Overhead Press", "Bicep Curl", "Tricep Pushdown", "Leg Extension", "Deadlift", "Squat", "Lat Pulldown", "Bent Over Row", "Dumbbell Fly"};
 
 	int randomNumber = rand() % 10;
 
