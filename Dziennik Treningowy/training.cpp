@@ -2,6 +2,7 @@
 #include "training.h"
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
 
 bool Exercise::addSet(int repsInput, float weightInput) {
 	if (repsInput <= 0 || weightInput < 0) {
@@ -187,4 +188,98 @@ Training* TrainingLog::findTraining(const char* trainingDate) {
 	}
 
 	return trainingPtr;
+}
+
+
+bool TrainingLog::saveToFile(const char* filename) {
+	FILE* file = nullptr;
+
+	if (fopen_s(&file, filename, "w") != 0 || file == nullptr) {
+		return false;
+	}
+
+	fprintf(file, "%d\n", trainingsCount);
+
+	for (int i = 0; i < trainingsCount; i++) {
+		Training& training = trainingsArray[i];
+		fprintf(file, "%s\n", training.trainingDate);
+		fprintf(file, "%d\n", training.exercisesCount);
+
+		for (int j = 0; j < training.exercisesCount; j++) {
+			Exercise& exercise = training.exercisesArray[j];
+			fprintf(file, "%s\n", exercise.exerciseName);
+			fprintf(file, "%d\n", exercise.setsCount);
+
+			for (int k = 0; k < exercise.setsCount; k++) {
+				fprintf(file, "%d %.2f\n", exercise.setsArray[k].reps, exercise.setsArray[k].weight);
+			}
+		}
+	}
+
+	fclose(file);
+
+	return true;
+}
+
+bool TrainingLog::loadFromFile(const char* filename) {
+	FILE* file = nullptr;
+
+	if (fopen_s(&file, filename, "r") != 0 || file == nullptr) {
+		return false;
+	}
+
+	int trainingsToLoad = 0;
+	if (fscanf_s(file, "%d", &trainingsToLoad) != 1) {
+		fclose(file);
+		return false;
+	}
+
+	for (int i = 0; i < trainingsToLoad; i++) {
+		char trainingDate[11];
+		if (fscanf_s(file, "%10s", trainingDate, (unsigned)sizeof(trainingDate)) != 1) {
+			break;
+		}
+
+		if (!addTraining(trainingDate)) {
+			break;
+		}
+
+		Training& currentTraining = trainingsArray[trainingsCount - 1];
+
+		int exercisesToLoad = 0;
+		if (fscanf_s(file, "%d", &exercisesToLoad) != 1) {
+			break;
+		}
+
+		for (int j = 0; j < exercisesToLoad; j++) {
+			char exerciseName[51];
+			if (fscanf_s(file, " %50[^\n]", exerciseName, (unsigned)sizeof(exerciseName)) != 1) {
+				break;
+			}
+
+			if (!currentTraining.addExercise(exerciseName)) {
+				break;
+			}
+
+			Exercise& currentExercise = currentTraining.exercisesArray[currentTraining.exercisesCount - 1];
+
+			int setsToLoad = 0;
+			if (fscanf_s(file, "%d", &setsToLoad) != 1) {
+				break;
+			}
+
+			for (int k = 0; k < setsToLoad; k++) {
+				int reps = 0;
+				float weight = 0.0;
+				if (fscanf_s(file, "%d %f", &reps, &weight) != 2) {
+					break;
+				}
+
+				currentExercise.addSet(reps, weight);
+			}
+		}
+	}
+
+	fclose(file);
+	return true;
 }

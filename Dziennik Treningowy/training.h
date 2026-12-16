@@ -48,4 +48,7 @@ public:
 
 	Training* findTraining(int trainingId);
 	Training* findTraining(const char* trainingDate);
+
+	bool saveToFile(const char* filename);
+	bool loadFromFile(const char* filename);
 };
