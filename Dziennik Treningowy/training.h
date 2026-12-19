@@ -36,8 +36,8 @@ public:
 
 class TrainingLog {
 public:
-	int trainingsCount;
-	Training* trainingsArray;
+	int trainingsCount = 0;
+	Training* trainingsArray = nullptr;
 
 	bool addTraining(const char* trainingDate);
 	

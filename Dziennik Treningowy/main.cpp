@@ -9,11 +9,9 @@
 using namespace std;
 
 int main() {
-	srand(time(nullptr));
+	srand((unsigned int)time(nullptr));
 
 	TrainingLog trainingLog;
-	trainingLog.trainingsArray = nullptr;
-	trainingLog.trainingsCount = 0;
 
 	if (trainingLog.loadFromFile("dziennik.txt")) {
 		cout << "\nWczytywanie...\n";
