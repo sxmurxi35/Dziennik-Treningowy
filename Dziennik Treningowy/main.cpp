@@ -42,6 +42,10 @@ int main() {
 				handleRandomExercise();
 				break;
 
+			case 5:
+				handleDeleteTraining(trainingLog);
+				break;
+
 			case 0:
 				break;
 			

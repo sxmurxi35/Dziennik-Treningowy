@@ -51,4 +51,6 @@ public:
 
 	bool saveToFile(const char* filename);
 	bool loadFromFile(const char* filename);
+
+	bool deleteTraining(int trainingId);
 };

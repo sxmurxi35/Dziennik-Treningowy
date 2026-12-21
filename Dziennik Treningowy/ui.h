@@ -11,3 +11,4 @@ void handleRandomExercise();
 void showTrainingExercises(Training& training);
 void handleVolume(TrainingLog& training);
 void handleSearchTraining(TrainingLog& training);
+void handleDeleteTraining(TrainingLog& trainingLog);

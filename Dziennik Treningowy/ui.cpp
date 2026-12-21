@@ -17,6 +17,7 @@ void printMenu() {
 	cout << "\t 2. Wyszukac trening \n";
 	cout << "\t 3. Zobaczyc objetosc treningowa \n";
 	cout << "\t 4. Wylosowac cwiczenie \n";
+	cout << "\t 5. Usunac trening \n";
 	cout << "\t 0. Zamknac dziennik \n\n\n";
 }
 
@@ -107,7 +108,7 @@ void trainingScreen(Training* training) {
 	int choice = -1;
 
 	do {
-		cout << "TRENING #" << (*training).trainingId << " (" << training->trainingDate << ")\n\n";
+		cout << "TRENING #" << (*training).trainingId << " (" << training->trainingDate << ") --- Objetosc: " << training->calculateTrainingVolume() << "kg\n\n";
 		cout << "Co chcesz zrobic?\n";
 		cout << "\t 1. Dodac nowe cwiczenie\n";
 		cout << "\t 2. Zobaczyc dodane cwiczenia\n";
@@ -502,4 +503,66 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 
 	} while (choice != 0);
 	system("cls");
+}
+
+void handleDeleteTraining(TrainingLog& trainingLog) {
+	system("cls");
+
+	if (trainingLog.trainingsCount == 0) {
+		cout << "Brak wpisanych treningow. Nie ma czegos usunac.\n";
+		Sleep(1500);
+		system("cls");
+		return;
+	}
+
+	cout << "USUWANIE TRENINGU\n\n";
+	
+	for (int i = 0; i < trainingLog.trainingsCount; i++) {
+		cout << "TRENING #" << trainingLog.trainingsArray[i].trainingId << " (" << trainingLog.trainingsArray[i].trainingDate << ") | Cwiczenia: " << trainingLog.trainingsArray[i].exercisesCount << "\n";
+	}
+
+	cout << "\nPodaj ID treningu do usuniecia: ";
+	int id = readInt();
+
+	if (id == 0) {
+		system("cls");
+		return;
+	}
+
+	Training* foundTraining = trainingLog.findTraining(id);
+	if (foundTraining == nullptr) {
+		cout << "Brak treningu o takim ID\n";
+		Sleep(1500);
+		system("cls");
+		return;
+	}
+
+	char confirm = '\0';
+	do {
+		cout << "Czy na pewno chcesz usunac trening? (t/n) ";
+		cin >> confirm;
+		cin.ignore(1000, '\n');
+
+		if (confirm == 't') {
+			if (trainingLog.deleteTraining(id)) {
+				system("cls");
+				cout << "Pomyslnie usunieto trening.\n";
+			}
+			else {
+				cout << "Blad podczas usuwania treningu.\n";
+			}
+
+			Sleep(1500);
+			system("cls");
+		}
+		else if (confirm == 'n') {
+			system("cls");
+			cout << "Anulowano usuwanie.\n";
+			Sleep(1000);
+			system("cls");
+		}
+		else {
+			cout << "Niepoprawny wybor.\n";
+		}
+	} while (confirm != 't' && confirm != 'n');
 }

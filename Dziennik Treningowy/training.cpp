@@ -283,3 +283,51 @@ bool TrainingLog::loadFromFile(const char* filename) {
 	fclose(file);
 	return true;
 }
+
+bool TrainingLog::deleteTraining(int trainingId) {
+	if (trainingsArray == nullptr || trainingsCount <= 0) {
+		return false;
+	}
+
+	int trainingIndex = -1;
+	for (int i = 0; i < trainingsCount; i++) {
+		if (trainingsArray[i].trainingId == trainingId) {
+			trainingIndex = i;
+			break;
+		}
+	}
+
+	if (trainingIndex == -1) {
+		return false;
+	}
+
+	if (trainingsCount == 1) {
+		trainingsArray[0].clearMemory();
+		free(trainingsArray);
+		trainingsArray = nullptr;
+		trainingsCount = 0;
+		return true;
+	}
+
+	Training* newTrainingsArray = (Training*)calloc(trainingsCount - 1, sizeof(Training));
+	if (newTrainingsArray == nullptr) {
+		return false;
+	}
+
+	trainingsArray[trainingIndex].clearMemory();
+
+	int newIndex = 0;
+	for (int i = 0; i < trainingsCount; i++) {
+		if (i == trainingIndex) continue;
+
+		newTrainingsArray[newIndex] = trainingsArray[i];
+		newTrainingsArray[newIndex].trainingId = newIndex + 1;
+		newIndex++;
+	}
+
+	free(trainingsArray);
+	trainingsArray = newTrainingsArray;
+	trainingsCount--;
+
+	return true;
+}
