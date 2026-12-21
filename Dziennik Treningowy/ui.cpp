@@ -25,7 +25,7 @@ void handleAddTraining(TrainingLog& trainingLog) {
 	system("cls");
 	char trainingDate[11];
 	cout << "Podaj date treningu (format DD-MM-YYYY) \n(kliknij Enter, aby ustawic aktualna systemowa date)\n";
-	
+
 	bool isValid = false;
 
 	while (!isValid) {
@@ -40,7 +40,7 @@ void handleAddTraining(TrainingLog& trainingLog) {
 			cout << "Niepoprawna data. Sprobuj ponownie. (Data w formacie DD-MM-YYYY lub kliknij Enter): ";
 		}
 	}
-		
+
 	if (trainingDate[0] == '\0') {
 		time_t currentTime = time(nullptr);
 		tm* localTime = localtime(&currentTime);
@@ -360,6 +360,79 @@ void handleVolume(TrainingLog& training) {
 
 }
 
+static int dateToInt(const char* date) {
+	if (date == nullptr || strlen(date) != 10) {
+		return 0;
+	}
+	int day = (date[0] - '0') * 10 + (date[1] - '0');
+	int month = (date[3] - '0') * 10 + (date[4] - '0');
+	int year = (date[6] - '0') * 1000 + (date[7] - '0') * 100 + (date[8] - '0') * 10 + (date[9] - '0');
+	return year * 10000 + month * 100 + day;
+}
+
+static void sortResults(Training** results, int count, bool volume) {
+	for (int i = 0; i < count - 1; i++) {
+		for (int j = 0; j < count - 1 - i; j++) {
+			bool shouldSwap = false;
+			if (volume) {
+				shouldSwap = results[j]->calculateTrainingVolume() > results[j + 1]->calculateTrainingVolume();
+			}
+			else {
+				shouldSwap = dateToInt(results[j]->trainingDate) > dateToInt(results[j + 1]->trainingDate);
+			}
+
+			if (shouldSwap) {
+				Training* temp = results[j];
+				results[j] = results[j + 1];
+				results[j + 1] = temp;
+			}
+		}
+	}
+}
+
+static void showResultsWithSortingResult(Training** results, int count, TrainingLog& trainingLog, const char* title) {
+	int choice = -1;
+
+	do {
+		system("cls");
+		cout << title << "\n\n";
+		for (int i = 0; i < count; i++) {
+			cout << "TRENING #" << results[i]->trainingId << " (" << results[i]->trainingDate << ") | Cwiczenia: " << results[i]->exercisesCount << " | Objetosc: " << results[i]->calculateTrainingVolume() << "kg\n";
+		}
+
+		cout << "\n1. Sortuj rosnaco po dacie\n";
+		cout << "2. Sortuj rosnaco po objetosci\n";
+		cout << "3. Otworz trening\n";
+		cout << "0. Powrot\n";
+
+		choice = readInt();
+
+		switch (choice) {
+		case 1:
+			sortResults(results, count, false);
+			break;
+
+		case 2:
+			sortResults(results, count, true);
+			break;
+
+		case 3:
+			openTrainingById(trainingLog);
+			break;
+
+		case 0:
+			break;
+
+		default:
+			cout << "Niepoprawna opcja\n";
+			Sleep(1000);
+			break;
+		}
+
+	} while (choice != 0);
+	system("cls");
+}
+
 static void openTrainingById(TrainingLog& trainingLog) {
 	int id = 0;
 
@@ -454,40 +527,50 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 				break;
 			}
 
-			system("cls");
-			bool found = false;
+			Training** results = (Training**)malloc(trainingLog.trainingsCount * sizeof(Training*));
 
-			cout << "WYSZUKIWANIE PO CWICZENIU '" << exercise << "'\n\n";
+			if (results == nullptr) {
+				break;
+			}
+
+			int foundCount = 0;
 			for (int i = 0; i < trainingLog.trainingsCount; i++) {
 				for (int j = 0; j < trainingLog.trainingsArray[i].exercisesCount; j++) {
 					char* exerciseName = trainingLog.trainingsArray[i].exercisesArray[j].exerciseName;
+
 					if (strstr(exerciseName, exercise) != nullptr) {
-						cout << "TRENING #" << trainingLog.trainingsArray[i].trainingId << " (" << trainingLog.trainingsArray[i].trainingDate << ")\n";
-						found = true;
+						results[foundCount] = &trainingLog.trainingsArray[i];
+						foundCount++;
 						break;
 					}
 				}
 			}
 
-			if (!found) {
+			if (foundCount == 0) {
+				system("cls");
 				cout << "Nie znaleziono treningow z cwiczeniem '" << exercise << "'\n\n";
 				Sleep(1500);
 				system("cls");
 			}
 			else {
-				openTrainingById(trainingLog);
+				showResultsWithSortingResult(results, foundCount, trainingLog, "WYNIKI WYSZUKIWANIA");
 			}
+
+			free(results);
 			break;
 		}
 
 		case 4: {
-			system("cls");
-			cout << "WSZYSTKIE TRENINGI\n\n";
-			for (int i = 0; i < trainingLog.trainingsCount; i++) {
-				cout << "TRENING #" << trainingLog.trainingsArray[i].trainingId << " (" << trainingLog.trainingsArray[i].trainingDate << ") | Cwiczenia: " << trainingLog.trainingsArray[i].exercisesCount << "\n";
+			Training** results = (Training**)malloc(trainingLog.trainingsCount * sizeof(Training*));
+
+			if (results == nullptr) break;
+
+			for (int i = 0; trainingLog.trainingsCount; i++) {
+				results[i] = &trainingLog.trainingsArray[i];
 			}
 
-			openTrainingById(trainingLog);
+			showResultsWithSortingResult(results, trainingLog.trainingsCount, trainingLog, "WSZYSTKIE TRENINGI");
+			free(results);
 
 			break;
 		}
@@ -509,19 +592,19 @@ void handleDeleteTraining(TrainingLog& trainingLog) {
 	system("cls");
 
 	if (trainingLog.trainingsCount == 0) {
-		cout << "Brak wpisanych treningow. Nie ma czegos usunac.\n";
+		cout << "Brak wpisanych treningow. Nie ma czego usunac.\n";
 		Sleep(1500);
 		system("cls");
 		return;
 	}
 
 	cout << "USUWANIE TRENINGU\n\n";
-	
+
 	for (int i = 0; i < trainingLog.trainingsCount; i++) {
 		cout << "TRENING #" << trainingLog.trainingsArray[i].trainingId << " (" << trainingLog.trainingsArray[i].trainingDate << ") | Cwiczenia: " << trainingLog.trainingsArray[i].exercisesCount << "\n";
 	}
 
-	cout << "\nPodaj ID treningu do usuniecia: ";
+	cout << "\nPodaj ID treningu do usuniecia (0 - powrot): ";
 	int id = readInt();
 
 	if (id == 0) {
