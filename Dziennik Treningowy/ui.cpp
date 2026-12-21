@@ -565,7 +565,7 @@ void handleSearchTraining(TrainingLog& trainingLog) {
 
 			if (results == nullptr) break;
 
-			for (int i = 0; trainingLog.trainingsCount; i++) {
+			for (int i = 0; i < trainingLog.trainingsCount; i++) {
 				results[i] = &trainingLog.trainingsArray[i];
 			}
 
