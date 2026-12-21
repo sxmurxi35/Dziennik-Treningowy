@@ -360,6 +360,30 @@ void handleVolume(TrainingLog& training) {
 
 }
 
+static void openTrainingById(TrainingLog& trainingLog) {
+	int id = 0;
+
+	cout << "\nPodaj ID treningu, aby go otworzyc (0 - powrot): ";
+	id = readInt();
+
+	if (id != 0) {
+		Training* foundTraining = trainingLog.findTraining(id);
+		if (foundTraining != nullptr) {
+			system("cls");
+			trainingScreen(foundTraining);
+		}
+		else {
+			cout << "Brak treningu o takim ID\n";
+			Sleep(1500);
+			system("cls");
+
+		}
+	}
+	else {
+		system("cls");
+	}
+}
+
 static int dateToInt(const char* date) {
 	if (date == nullptr || strlen(date) != 10) {
 		return 0;
@@ -431,30 +455,6 @@ static void showResultsWithSortingResult(Training** results, int count, Training
 
 	} while (choice != 0);
 	system("cls");
-}
-
-static void openTrainingById(TrainingLog& trainingLog) {
-	int id = 0;
-
-	cout << "\nPodaj ID treningu, aby go otworzyc (0 - powrot): ";
-	id = readInt();
-
-	if (id != 0) {
-		Training* foundTraining = trainingLog.findTraining(id);
-		if (foundTraining != nullptr) {
-			system("cls");
-			trainingScreen(foundTraining);
-		}
-		else {
-			cout << "Brak treningu o takim ID\n";
-			Sleep(1500);
-			system("cls");
-
-		}
-	}
-	else {
-		system("cls");
-	}
 }
 
 void handleSearchTraining(TrainingLog& trainingLog) {
